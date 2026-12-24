@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>題庫測驗．ITS 資料庫 SQL</title>
+<meta name="description" content="ITS 資料庫 SQL 69 題原題練習">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 設計變數 Design Tokens ============ */
+:root{
+  --paper:#EDE7D6; --paper-alt:#E4DDC8; --card:#F8F4E8;
+  --ink:#22302B; --ink-soft:#5C6660; --line:#CFC6A9;
+  --brass:#8E7B45; --stamp:#A23B2E;
+  --correct:#4C6B47; --incorrect:#A23B2E;
+  --correct-bg:#E3EAE0; --incorrect-bg:#F1E1DB;
+  --radius:4px;
+  --shadow:0 1px 2px rgba(34,42,36,.08),0 3px 10px rgba(34,42,36,.06);
+  --font-display:'Noto Serif TC',serif;
+  --font-body:'Noto Sans TC',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+[data-theme="dark"]{
+  --paper:#1B1D1A; --paper-alt:#202320; --card:#242621;
+  --ink:#E9E4D3; --ink-soft:#A9A392; --line:#3A3B33;
+  --brass:#C2AA66; --stamp:#C4584A;
+  --correct:#86A876; --incorrect:#C4584A;
+  --correct-bg:#26301F; --incorrect-bg:#32211C;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--font-body);
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .25s ease,color .25s ease;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+button{touch-action:manipulation; font-family:inherit}
+.app-shell{max-width:900px;margin:0 auto;padding:22px 20px 72px}
+
+/* ============ Header ============ */
+.site-header,.quiz-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  padding:6px 0 24px;border-bottom:1px solid var(--line);margin-bottom:26px;
+}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{
+  width:44px;height:44px;border-radius:50%;border:2px solid var(--brass);color:var(--brass);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:var(--font-display);font-size:19px;font-weight:600;
+}
+.site-header h1,.quiz-title h1{
+  font-family:var(--font-display);font-weight:700;font-size:21px;margin:0 0 3px;
+  letter-spacing:.02em; overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tagline,.quiz-meta{
+  font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin:0;letter-spacing:.03em;
+}
+.quiz-title{min-width:0;flex:1}
+.toolbar{display:flex;gap:7px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background-color .15s,transform .15s,border-color .15s;position:relative;
+}
+.icon-btn:hover{border-color:var(--brass)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.is-active{background:var(--brass);border-color:var(--brass);color:var(--paper)}
+.icon-btn svg{width:17px;height:17px}
+button:focus-visible,.link-btn:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.link-btn{
+  background:none;border:none;color:var(--ink-soft);font-size:13.5px;cursor:pointer;
+  padding:8px 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;
+}
+.link-btn:hover{color:var(--ink)}
+
+/* ============ Catalog (home) ============ */
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.bank-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:19px 18px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow);
+  position:relative; animation:fadeIn .3s ease backwards;
+}
+.bank-card::before{
+  content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;
+  background:var(--brass);border-radius:0 2px 2px 0;
+}
+.bank-card-code{font-family:var(--font-mono);font-size:11px;color:var(--brass);letter-spacing:.08em}
+.bank-card-title{font-family:var(--font-display);font-size:17px;font-weight:600;margin:0;line-height:1.4}
+.bank-card-meta{font-size:12.5px;color:var(--ink-soft);margin:0}
+.bank-card-footer{margin-top:auto;padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bank-card-count{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft)}
+.bank-card-btns{display:flex;align-items:center;gap:12px}
+.btn-text{background:none;border:none;font-size:12.5px;color:var(--ink-soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.btn-text:hover{color:var(--stamp)}
+.bank-card-empty{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--ink-soft);box-shadow:none;background:transparent}
+.bank-card-empty::before{display:none}
+.catalog-note{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin:0 0 16px}
+
+.btn-primary{
+  font-weight:600;font-size:13.5px;background:var(--ink);color:var(--paper);border:none;
+  border-radius:var(--radius);padding:9px 15px;cursor:pointer;
+  transition:transform .15s,background-color .15s;white-space:nowrap;
+}
+.btn-primary:hover{background:var(--stamp)}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{
+  font-weight:600;font-size:13.5px;background:transparent;color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--radius);padding:9px 15px;cursor:pointer;
+  transition:border-color .15s,background-color .15s;
+}
+.btn-ghost:hover{border-color:var(--brass);background:var(--card)}
+.btn-ghost:disabled,.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost.is-active{border-color:var(--brass);background:var(--card);color:var(--brass)}
+
+/* ============ progress ============ */
+.progress-bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:24px}
+.progress-fill{height:100%;background:var(--brass);transition:width .3s ease}
+
+/* ============ mode toolbar (shuffle etc) ============ */
+.mode-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.mode-btn{
+  display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;
+  padding:7px 13px;cursor:pointer;transition:all .15s;
+}
+.mode-btn:hover{border-color:var(--brass)}
+.mode-btn.is-active{background:var(--brass);border-color:var(--brass);color:var(--paper)}
+.mode-btn svg{width:13px;height:13px}
+
+/* ============ question card ============ */
+.question-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;box-shadow:var(--shadow);margin-bottom:20px;animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.question-num{font-family:var(--font-mono);font-size:12.5px;color:var(--brass);letter-spacing:.1em;margin-bottom:10px}
+.question-text{font-size:18.5px;line-height:1.7;margin:0 0 20px;font-weight:500}
+.options{display:flex;flex-direction:column;gap:9px}
+.option{
+  display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  padding:12px 15px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--paper);cursor:pointer;font-size:15px;color:var(--ink);line-height:1.5;
+  transition:border-color .15s,background-color .15s;
+}
+.option:hover:not(:disabled){border-color:var(--brass)}
+.option:disabled{cursor:default;opacity:1}
+.bubble{font-size:16px;width:18px;flex-shrink:0;text-align:center;color:var(--ink-soft)}
+.option-letter{font-family:var(--font-mono);font-weight:600;color:var(--ink-soft);flex-shrink:0;font-size:14px}
+.option-text{flex:1}
+.tag{font-family:var(--font-mono);font-size:10.5px;padding:3px 8px;border-radius:10px;flex-shrink:0;white-space:nowrap}
+.option.is-correct{border-color:var(--correct);background:var(--correct-bg)}
+.option.is-correct .bubble{color:var(--correct)}
+.option.is-correct .tag{background:var(--correct);color:var(--paper)}
+.option.is-incorrect{border-color:var(--incorrect);background:var(--incorrect-bg)}
+.option.is-incorrect .bubble{color:var(--incorrect)}
+.option.is-incorrect .tag{background:var(--incorrect);color:var(--paper)}
+.option.is-dim{opacity:.55}
+
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:10px}
+
+.grid-nav h2{
+  font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--ink-soft);font-weight:600;margin:0 0 12px;
+}
+.grid-nav-cells{display:flex;flex-wrap:wrap;gap:7px}
+.cell{
+  width:33px;height:33px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.cell:hover{border-color:var(--brass)}
+.cell.is-current{border-color:var(--ink);border-width:2px;color:var(--ink);font-weight:700}
+.cell.is-correct{background:var(--correct);border-color:var(--correct);color:var(--paper)}
+.cell.is-incorrect{background:var(--incorrect);border-color:var(--incorrect);color:var(--paper)}
+
+/* ============ results ============ */
+.results-main{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px}
+.score-stamp{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 6px}
+.score-stamp-ring{
+  width:132px;height:132px;border-radius:50%;border:3px double var(--stamp);color:var(--stamp);
+  display:flex;align-items:baseline;justify-content:center;transform:rotate(-5deg);font-family:var(--font-display);
+}
+.score-num{font-size:42px;font-weight:700}
+.score-slash{font-size:20px;margin:0 3px;opacity:.6}
+.score-total{font-size:20px;opacity:.8}
+.score-pct{font-family:var(--font-mono);color:var(--ink-soft);font-size:13.5px;letter-spacing:.05em}
+.results-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.review{text-align:left;width:100%;margin-top:6px}
+.review h2{font-family:var(--font-display);font-size:16.5px;margin:0 0 13px}
+.review-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
+.review-list li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.review-q{font-weight:600;margin:0 0 8px;font-size:14.5px}
+.review-a{margin:0 0 4px;font-size:13.5px;color:var(--incorrect)}
+.review-correct{margin:0;font-size:13.5px;color:var(--correct)}
+.all-correct{font-family:var(--font-display);font-size:17px;color:var(--correct)}
+
+@media (max-width:560px){
+  .quiz-title h1,.site-header h1{font-size:17px}
+  .question-text{font-size:16.5px}
+  .catalog-grid{grid-template-columns:1fr}
+  .cell{width:29px;height:29px}
+  .app-shell{padding:16px 14px 60px}
+  .quiz-header,.site-header{gap:10px}
+}
+
+/* ============ Python 題庫：程式碼、複選、解析 ============ */
+.q-tags{margin-left:12px;color:var(--ink-soft);font-size:11.5px;letter-spacing:.04em}
+.q-tag-multi{display:inline-block;background:var(--stamp);color:var(--paper);padding:1px 9px;border-radius:10px;margin-right:8px;font-weight:600;letter-spacing:.06em}
+.code-block{
+  margin:0 0 20px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);
+  border-left:3px solid var(--brass);border-radius:var(--radius);font-family:var(--font-mono);
+  font-size:14.5px;line-height:1.65;overflow-x:auto;tab-size:4;
+}
+.code-block code{font-family:inherit;white-space:pre}
+.code-block-sm{margin:8px 0 10px;font-size:13px;padding:10px 12px}
+.option-text{white-space:pre-line;min-width:0;overflow-wrap:anywhere}
+.option.is-mono .option-text{font-family:var(--font-mono);font-size:14px}
+.option.is-picked{border-color:var(--brass);background:var(--card)}
+.multi-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.multi-hint{font-size:12.5px;color:var(--ink-soft)}
+.explain{
+  margin-top:18px;padding:13px 16px;border-left:3px solid var(--brass);background:var(--paper);
+  border-radius:0 var(--radius) var(--radius) 0;animation:fadeIn .25s ease;
+}
+.explain-label{display:block;font-family:var(--font-mono);font-size:11px;color:var(--brass);letter-spacing:.1em;margin-bottom:4px}
+.explain p{margin:0;font-size:14.5px;line-height:1.7}
+.cell.is-pending{border-style:dashed;border-color:var(--brass)}
+.review-a,.review-correct{white-space:pre-line}
+.review-expl{margin:5px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+
+/* ============ 行銷刷題本：原題號標示、勘誤註記 ============ */
+.q-orig{margin-left:8px;color:var(--stamp);font-weight:600;letter-spacing:.02em}
+.explain-note{margin-top:9px !important;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink-soft);font-size:13.5px !important}
+
+/* ============ ITS 題庫：即時答對率、缺圖提醒、pair 題分段 ============ */
+.question-text{white-space:pre-line}
+.scorebar{
+  position:sticky;top:8px;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 16px;margin:0 0 14px;font-size:14.5px;box-shadow:var(--shadow);
+}
+.scorebar b{font-family:var(--font-mono);font-size:18px;font-variant-numeric:tabular-nums;margin:0 3px}
+.scorebar .sb-ok b{color:var(--correct)}
+.scorebar .sb-bad b{color:var(--incorrect)}
+.scorebar .sb-rate{margin-left:auto;display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:600}
+.scorebar .sb-rate b{font-size:22px;color:var(--ink);margin:0}
+.sb-meter{display:block;width:112px;height:7px;background:var(--paper-alt);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.sb-meter i{display:block;height:100%;background:var(--correct);transition:width .2s}
+@media(max-width:560px){
+  .scorebar{top:6px;padding:8px 12px;gap:2px 12px;font-size:13px}
+  .scorebar b{font-size:16px}
+  .scorebar .sb-rate{margin-left:0;width:100%}
+  .scorebar .sb-rate b{font-size:19px}
+  .sb-meter{flex:1;width:auto}
+}
+.notice{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--stamp);background:var(--paper);border-radius:0 var(--radius) var(--radius) 0;font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+.opt-section{display:flex;gap:10px;align-items:baseline;margin:18px 0 8px;font-size:14.5px;font-weight:600;line-height:1.5}
+.opt-section:first-child{margin-top:0}
+.opt-section span{font-family:var(--font-mono);font-size:11.5px;background:var(--ink);color:var(--paper);border-radius:10px;padding:1px 8px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+/* ============ 題庫資料 DATA ============ */
+/* 要新增題庫時：把新的題庫物件加進這個陣列即可（格式同下）。*/
+const QUESTION_BANKS = [{"id": "base", "questions": [{"q": "您有两個資料表，分别子為 SalesPerson與 Sales。\n您需要確保 Sales 資料表中的每筆記錄都在 SalesPerson 資料表中保存有效的相關聯銷售人員記錄。\n請問您應該將哪一個資料庫物件新增至 Sales 資料表？", "options": ["叢集索引", "外部索引鐽", "主索引鏈", "非叢集索引"], "a": 1, "cat": "單選題．原始題號 #01"}, {"q": "您接受了某間地方慈著機構的IT實習工作，該慈善機構的賚料檴型有兩個貧\n料表，名為 Chapter 和 Language，如下所示。\nChapter 資料表\n（圖表P1-25）\n您建立了名為 ChapterLanguage 的第三個資料表來關聯 Chapter 資料表和 Language 資料表。\n您需要從 Chapter 和 Language 資料表中選取資料行，以便為\nChapterLanguage 資料表建立複合主索引鍵。\n請問您應該選取哪兩個資料行？（請選擇2個答案〉", "options": ["Chapterld", "City", "Region", "Country", "Languageld", "LanguageName"], "a": [0, 4], "multi": true, "pick": 2, "cat": "選 2 項．原始題號 #02", "warn": true, "mono": true}, {"q": "您正在設定關聯式資料庫中菜個質料表的結構。\n對於下列每一項叙述，若[正確]為O，[錯誤]為X。\n①資料表中欄位的每個值都必須是唯一的。\n② 資料表中的每個資料列都必須是唯一的。\n③ 資料表中的每個資料行名稱都必須是唯一的。\n請問填入正確或錯誤符號順序為何？", "options": ["O、O、O", "O、X、O", "X、O、O", "O、O、X"], "a": 2, "cat": "單選題．原始題號 #03", "mono": true}, {"q": "您的資料庫有一個Department 資料以及一個employee資料表。\n您需要確保一位員工只能被借派到一個現有的部門。\n請問您應該對Employee 資料表套用什麼？", "options": ["資料類型", "外部索引鍵", "索引", "主索引鍵", "唯一條件約束"], "a": 1, "cat": "單選題．原始題號 #04"}, {"q": "您有一個名為Customer的資料表。您需與建立一個名為District 的新資料行。\n請問您應該使用哪一個陳述式？", "options": ["ALTER TABLE Customer\nADD (INTEGER District)", "ALTER TABLE Customer\nADD (District INTEGER)", "MODIFY TABLE Customer\nADD (INTEGER District)", "ALTER TABLE Customer\nMODIFY (District INTEGER)"], "a": 1, "cat": "單選題．原始題號 #05", "mono": true}, {"q": "您有一個名為Product 的資料表。您建立了一個檢視表 ，其中包含Product資料中屬於 Furniture 類的所有產品。\n您針對 Product 資料表執行一個陳述式來刪除屬於 Furniture 類別的所有產品。\n在您執行該陳述式之後，檢視表的結果集將：", "options": ["被封存", "被刪除", "清空", "保持不變"], "a": 2, "cat": "單選題．原始題號 #06"}, {"q": "函數與預存程序之間的其中一項差翼在於，函数：", "options": ["必須有傳回值", "無法接受參數", "無法包含交易", "必須由觸發程序呼叫"], "a": 0, "cat": "單選題．原始題號 #07"}, {"q": "您有一個名為Employee 的資料表，其中包含下列資料行：\nEmployeeID\nEmployeeName\n請問您應該使用哪一個陳述式來傳回資料表中的資料列數目？", "options": ["SELECT COUNT(rows)\nFROM Employee", "SELECT COUNT(*)\nFROM Employee", "SELECT *\nFROM Employee", "SELECT SUM(*)\nFROM Employee"], "a": 1, "cat": "單選題．原始題號 #08", "mono": true}, {"q": "您刪除了order資料表中的資料列。orderitem 資料表中的對應資料列也被自動刪除了。\n這是下列其中一種程序的範例：", "options": ["串聯刪除 (Cascade Delete)", "骨牌法刪除 (Dominoe Delete)", "函數法刪除 (Functional Delete)", "繼承法刪除 (nherited Deete)", "瀑布法刪除 (Waterfall Delete)"], "a": 0, "cat": "單選題．原始題號 #09"}, {"q": "請問哪一個陳述式會建立複合鍵？", "options": ["CREATE TABLE Order (\nOrderlD INTEGER,\nOrderltemID INTEGER,\nPRIMARY KEY (OrderID, OrderltemID))", "CREATE TABLE Order (\nOrderID INTEGER PRIMARY KEY,\nOrder Itemld INTEGER PRIMARY KEY)", "CREATE TABLE Order (\nOrderlD INTEGER,\nOrderltemID INTEGER,\nPRIMARY KEY)", "CREATE TABLE Order (\nOrderlD INTEGER,\nOrderltemID INTEGER,\nPRIMARY KEY OrderlD,\nPRIMARY KEY OrderltemID)"], "a": 0, "cat": "單選題．原始題號 #10", "mono": true}, {"q": "一位開發人員嘗試使用下列查詢在資料增一個名為Prefix資料行：ALTER TABLE Person ADD Prefix varchar(4) NOT NULL\n這位開發人員在執行查詢之後收到錯誤訊息。但是,位開發人員無法記住確切的錯誤訊息。\n請問這個問題的可能原因為何?", "options": ["應該使用 DEFAULT 關鍵字來指定預設值", "varchar(4)資料類型不適用於Person資料", "應該先執行DROP CONSTRAINT 查詢，再執行ALTER TABLE查詢", "Person資料表是空的"], "a": 0, "cat": "單選題．原始題號 #11"}, {"q": "您在某間咖啡廳工作,公司要求您設定網站來儲存購物費用。\n您需要建議公司在資料庫資料表中使用某種資料類型,以便根收費金額執行財務函數。\n請問您應該使用哪一種資料類型?", "options": ["binary", "bit", "decimal", "varchar"], "a": 2, "cat": "單選題．原始題號 #12", "mono": true}, {"q": "您正在建立一個名為Student的資料庫物件儲存以下資料：\n\n請問您應該使用哪一個語法來建立物件?", "options": ["CREATE TABLE Student(\nID INT,\nName VARCHAR (100),\nAge INT)", "CREATE Student (\nID INT,\nName VARCHAR (100),\nAge INT)", "CREATE (\nTABLE StudentID INT,\nName VARCHAR (100),\nAge INT)", "CREATE TABLE (\nID INT,\nName VARCHAR (100),\nAge INT)"], "a": 0, "cat": "單選題．原始題號 #13", "warn": true, "mono": true}, {"q": "您需要利用下面的程式码放定一個賣料庫來提供北美哺乳勤物的檢視表(NorthAmericaMammals_View) :\n①\n②\n③\nWHERE a.Class = 'Mammals\nAND a.InNorthAmerica = 1\n請將下方A~F的程式碼片段排列到上方缺失的正確位置每個程式碼片段可能只使用一次,也可能使用多次，甚至完全用不到。\nA. CREATE VIEW [dbo].[NorthAmericaMammals_View]\nB. INSERT VIEW [dbo]. [NorthAmericaMammals_View]\nC. AS JOIN a.ld, a. Name\nD. AS SELECT a.ld, a.Name\nE. FROM Animal a\nF. JOIN Animals a\n請問填入的程式碼片段順序為何?", "options": ["A、C、F", "A、D、E", "B、D、E", "B、C、F"], "a": 1, "cat": "單選題．原始題號 #14", "mono": true}, {"q": "對於下列每一項敘述，若[正確]為O，[錯誤]為X。\n①您可以使用預存程序來刪除資料。\n②函數必須具有傳回值。\n③預存程序必須具有傳回值\n請問填入正確或錯誤符號順序為何?", "options": ["O、O、O", "O、X、O", "X、O、O", "O、O、X"], "a": 3, "cat": "單選題．原始題號 #15", "mono": true}, {"q": "請問哪一個陳述式會從資料表中移除所有資料列,但不記録個別資料列刪除動作?", "options": ["ALTER TABLE", "DROP TABLE", "TRUNCATE TABLE", "CREATE TABLE"], "a": 2, "cat": "單選題．原始題號 #16", "mono": true}, {"q": "請問關聯式資料庫會使用哪一項功能來確保輸入資料行中的資料有效?", "options": ["屬性", "主索引鍵", "條件約束", "索引"], "a": 2, "cat": "單選題．原始題號 #17"}, {"q": "您需要從資料庫中移除名為 Employeeview的檢視表。\n請問您應該使用哪一個陳述式?", "options": ["DELETE EmployeeView", "DELETE VIEW EmployeeView", "DROP EmployeeView", "DROP VIEW EmployeeView"], "a": 3, "cat": "單選題．原始題號 #18", "mono": true}, {"q": "建立預存程序的其中一個原因是要:", "options": ["提升效能", "將儲存空間最小化", "略過區分大小寫需求", "讓使用者能夠控制查詢邏輯"], "a": 0, "cat": "單選題．原始題號 #19"}, {"q": "請問您應該使用哪一個陳述式來移除外部索引鍵?", "options": ["ALTER TABLE", "DELETE TABLE", "ALTER FOREIGN KEY", "DELETE FOREIGN KEY"], "a": 0, "cat": "單選題．原始題號 #20", "mono": true}, {"q": "您的公司将客戶的社會安全號碼儲存在Customers資料SSN資料行中。但是，新的法規禁止公司儲存這些資訊。執行下列查詢會導致系統發生錯誤。\nALTER TABLE Customers\nREMOVE SSN;\n請問您需要對上述查詢進行哪些變更,才能讓他從Customers資料表移除SSN資料行?", "options": ["ALTER TABLE Customers\nDROP COLUMN SSN;", "ALTER TABLE Customers\nDELETE COLUMN", "ALTER TABLE Customers\nDROP SSN;", "ALTER TABLE Customers\nDELETE SSN;"], "a": 0, "cat": "單選題．原始題號 #21", "mono": true}, {"q": "您需要刪除某個資料庫資料表。\n請問您應該使用哪一個資料定義語言(DDL)關鍵字?", "options": ["ALTER", "TRUNCATE", "DROP", "DELETE"], "a": 2, "cat": "單選題．原始題號 #22", "mono": true}, {"q": "有一個資料庫資料表儲存了學校出勤率的關資訊，資料集定義如下：\n\n您有下列需求：\n* StudentName必須包含字元字串。\n* GradeLevel必須是整數。\n* DaysAbsent 可以在小數點後面包含一位數字。\n可使用的資料類型是:\n(A) BIT (B) DECIMAL (C) VARCHAR\n(D) DATETIME (E) INT (F) CHAR\nStudentName、GradeLevel 及DaysAbsent的資料類型為何?", "options": ["C、E、B", "C、B、E", "F、E、B", "A、B、B"], "a": 0, "cat": "單選題．原始題號 #23", "warn": true, "mono": true}, {"q": "您正在開發一個SQL陳述式以建立資料表。\n請問哪兩個SQL關鍵字可用於CREATETABLE陳式?(請選擇2個答案)", "options": ["ORDER BY", "CONSTRAINT", "PRIMARY KEY", "INSERT INTO"], "a": [1, 2], "multi": true, "pick": 2, "cat": "選 2 項．原始題號 #24", "mono": true}, {"q": "您建立了一個名為Game的資料，其中包含最近發行之電玩遊戲的評論分數。\n您需要建立了一個檢視表來傳回按照字母順序排列的遊戲名稱清單。\nName 代表遊戲名稱。\n請問您應該使用哪一個查詢?", "options": ["CREATE VIEW MyGames AS\nSELECT Name FROM Games", "CREATE VIEW MyGames AS\nSELECT * FROM Games", "CREATE VIEW MyGames AS\nSELECT Name FROM Games\nORDER BY Name", "CREATE VIEW MyGames AS\nSELECT * from Games\nWHERE Name BETWEEN 'A' AND 'Z'"], "a": 2, "cat": "單選題．原始題號 #25", "expl": "題庫標示 C。SQL Server 的一般 VIEW 不能單靠 ORDER BY 保證輸出排序，通常應在查詢檢視表時再排序。", "explLabel": "題庫註記", "mono": true}, {"q": "您撰寫了一系列執行冗長複雜查詢的SQL陳述式。這些陳述式透過電子郵件傳送結果。\n您希望能夠在需要時隨時手動呼叫程式碼。\n請問您可以使用哪一個資料庫物件來儲存程式碼?", "options": ["預存程序", "函數", "檢視表", "觸發程序"], "a": 0, "cat": "單選題．原始題號 #26"}, {"q": "您有兩個資料表每個資料表都有三個資料列您建立了一個使用交叉聯結的SQL查詢,這個查詢不包含WHERE子句。問兩個資料表的笛卡兒乘積會包含多少個資料列?", "options": ["0", "3", "6", "9"], "a": 3, "cat": "單選題．原始題號 #27", "mono": true}, {"q": "您執行了下列查詢：\nSELECT EmployeelD, FirstName, DepartmentName\nFROM Employee, Department\n這種作業稱為：", "options": ["笛卡兒乘積", "等聯結", "交集", "外部聯結"], "a": 0, "cat": "單選題．原始題號 #28"}, {"q": "請問哪一個查詢會傳回除了加州(CA)以外，其他所有州在2017年1月之後提交之單的結果集?", "options": ["SELECT * FROM orders\nWHERE order date > '2017-01-01' AND ship_state LIKE 'CA'", "SELECT * FROM orders\nWHERE order date > '2017-01-01' AND ship_state <> 'CA'", "SELECT * FROM orders\nWHERE order date > '2017-01-01' OR ship_state <> 'CA'", "SELECT * FROM orders\nWHERE order date > '2017-01-01' OR ship_ state LIKE 'CA'"], "a": 1, "cat": "單選題．原始題號 #29", "mono": true}, {"q": "您需要針對students資料表中的資料建立一份報表。此報表須符和下列需求：\nA. 顯示在2020年6月1日當天或之後註冊的所有\nB. 顯示在2020年畢業的所有學生\nC. 按照註冊順序傳回結果集，最新的註冊日期列在第一個\nerrollment_date 會指定註冊日期。graduation_date會指定畢業日期。\n如果academic_status是Graduated，就表示學生畢業。請問您應該使用哪一個查詢?", "options": ["SELECT * FROM students\nWHERE enrollment_date >= '2020-06-01'\nOR academic_status='Graduated\nOR graduation_date >= '2020-01-01'\nORDER BY enrollment_date DESC", "SELECT * FROM students\nWHERE enrollment_date >= '2020-06-01'\nAND academic_status='Graduated'\nAND graduation_date >= '2020-01-01'\nORDER BY enrollment_date ASC", "SELECT * FROM students\nWHERE enrollment_date > = '2020-06-01'\nOR academic status='Graduated'\nAND graduation_date >= '2020-01-01'\nORDER BY enrollment_date DESC", "SELECT * FROM students\nWHERE errollment date > = '2020-06-01'\nAND academic_status='Graduated'\nOR graduation_date > = '2020-01-01'\nORDER BY enrollment date"], "a": 2, "cat": "單選題．原始題號 #30", "mono": true}, {"q": "請問哪一個SQL陳述式會傳回訂單數自少於50的國家地區以及各國家地區的訂單數目? orderID 代表個訂單、Courty代表國家地區，而Orders代表訂單數目。", "options": ["SELECT COUNT(order ID), Country FROM Orders\nGROUP BY Country\nHAVING COUNT(orderlD) < 50;", "SELECT Country, orderlD FROM Orders\nWHERE COUNT(orderlD) < 50;\nGROUP BY Country;", "SELECT COUNT(orderlD) Country\nFROM Orders HAVING COUNT(orderID) < 50;\nGROUP BY Country", "SELECT Country, order ID FROM Orders\nGROUP BY Country\nWHERE COUNT(orderlD) < 50;"], "a": 0, "cat": "單選題．原始題號 #31", "mono": true}, {"q": "有一個名為Playerstat資料包含下欄：\n\n您需要針對TeamID為1的隊伍顯示每位隊員的總分數，程式碼如下：\nSELECT PlayerlD ①\nFROM PlayerStat\n② TeamID = 1\n③ 4\n請將下方A~G的程式碼片段排列到上方缺失的正確位置。每個程式碼片段可能只使用一次，也可能使用多次，甚至完全用不到。\nA. PlayerlD B. COUNT C. GROUP BY\nD. TeamID E. WHERE F. SUM(Points)\nG. HAVING\n請問填入的程式碼片段順序為何?", "options": ["F、C、D、B", "D、C、E、F", "F、E、C、A", "B、E、F、D"], "a": 2, "cat": "單選題．原始題號 #32", "warn": true, "mono": true}, {"q": "您是某間大學的資料庫管理員該大學將學生資訊儲存在一個名為student資料表中。這個資料表具有一個名為courselD的外部索引鍵,可連結至courses資料表中的主索引鍵。\n您需要使用這兩個根據courseID配對的資料表來傳回學生姓名和課程名稱。\n您執行了下列查詢：\nELECT students.name, courses.name FROM student\nOUTER JOIN courses WHERE student.courselD = courses. courselD\n此查詢會傳回錯誤。\n\n請問您該如何修正查詢?", "options": ["SELECT students. Name, courses. Name FROM student\nINNER JOIN ON courses\nWHERE students.courselD courses. Course ID", "SELECT students.name, courses.name FROM students\nINNER JOIN courses ON students.courselD = courses. courselD", "SELECT students, name, courses. name FROM student\nINNER JOIN ON students.courselD = courses. courselD", "SELECT students.name, courses. name FROM students\nINNER JOIN courses\nWHERE students.courselD = = courses. course ID"], "a": 1, "cat": "單選題．原始題號 #33", "mono": true}, {"q": "有一個預存程序包含查詢：\nSELECT 'Greetings '+ Prefix + ' '+ FirstName FROM Person;\n在預存程序會傳回所有null值。您確認Person資料表包含資料。\n請問這個問題的可能原因為何?", "options": ["Prefix或Firstame資料行具有null值。", "您必須在查詢中指定NULLIF關鍵字。", "加號(+)運算子無法用來加字資料。", "您必在C陳述式指定 JOIN關鍵字。"], "a": 0, "cat": "單選題．原始題號 #34"}, {"q": "請問哪一個關鍵字會結合兩個查詢的結果，並且僅傳回兩個結果集都有出現的資料列?", "options": ["UNION", "INTERSECT", "ALL", "JOIN"], "a": 1, "cat": "單選題．原始題號 #35", "mono": true}, {"q": "有一個名為Car資料庫資料表其定義如下所示。\n\n您設有下列SQL陳式:\nSELECT*\nFROM Cars c\nWHERE c.Origin <> 'USA' AND c.Color <> 'Black'\n請問此SQL陳述式會傳回多少個資料列?", "options": ["4", "5", "6", "7"], "a": 0, "cat": "單選題．原始題號 #36", "warn": true, "mono": true}, {"q": "您需要將兩個查詢的結果結合成單一結果，而且包含這兩個查詢中的所有資料列。\n請問您應該使用哪一個SQL述式?", "options": ["EXCEPT", "JOIN", "TRUNCATE", "UNION"], "a": 3, "cat": "單選題．原始題號 #37", "mono": true}, {"q": "您有一個儲存客戶相關資訊customer資料表,以一個儲存已提交訂單相關資訊的order資料。每個資料表都包含一個customerID資料行，您使用個別資料表中的customer資料行來連結兩個資料表。您就執行了一個選取下列資料的查詢:\n*所有客戶及其訂單\n*沒有任何訂單的客戶\n請問這些結果代表哪一種聯結?", "options": ["完全聯結", "內部聯結", "完全外部聯結", "部分聯結"], "a": 2, "cat": "單選題．原始題號 #38", "expl": "題庫標示 C。實務上，保留所有客戶及其訂單（包括無訂單的客戶）通常使用 LEFT OUTER JOIN，原選項未明列此名稱。", "explLabel": "題庫註記"}, {"q": "您有一個名為Customer的資料表,其中包含名為CustomerID、Firstname和DateJoined 資料列。customerID是主索引鍵。您執行了下列查詢:\nSELECT CustomerlD, FirstName, DateJoined\nFROM Customer\n請問結果集會以哪種方式組織資料列?", "options": ["按照無法預測的順序", "按照Firstame的字母序", "按照DateJoined的時間序", "按照插入資料列的順序"], "a": 0, "cat": "單選題．原始題號 #39"}, {"q": "您正在撰寫一個SELECT陳述找出名稱包含特定字元的所有產品。\n請問您應該在WHERE子中使用哪一個關鍵字?", "options": ["LIKE", "FETCH", "BETWEEN", "IN"], "a": 0, "cat": "單選題．原始題號 #40", "mono": true}, {"q": "請問哪一個查詢會正確傳回ship_state不含德州(TX)和亞利桑那州(AZ)之所有訂單的結果集?", "options": ["SELECT * FROM Orders\nWHERE NOT ship_state = 'TY' OR NOT ship_state = 'Az';", "SELECT * FROM Orders\nHERE NOT ship_state = 'TX' AND NOT ship state = '", "SELECT * FROM Orders\nWHERE ship_state NOT = 'TX' OR ship state NOT = 'AZ';", "SELECT * FROM Orders\nWHERE ship_state NOT ='TX' AND ship_state NOT = 'AZ';"], "a": 1, "cat": "單選題．原始題號 #41", "mono": true}, {"q": "您有一個名為Student的資料表，其中包100個資料列Firstname資料行具有NULL值，您執行了下列陳述式：\nDELETE FROM Student\n請問結果為何?", "options": ["您會收到錯誤訊息", "系統將刪除資料表中的所有資料列", "系統將刪除所有資料列和資料表定義", "系統將刪除Fame資料行含有NULL值的所有資料列"], "a": 1, "cat": "單選題．原始題號 #42"}, {"q": "您的資料庫包含一個名為Customer的資料表。您需從Customer資料表中刪除CustomerlD為12345的記録。\n請問您應該使用哪一個陳述式?", "options": ["DELETE FROM Customer\nWHERE CustomerlD = 12345", "DELETE Customer ID\nFROM Customer\nWHERE CustomerlD = 12345", "UPDATE Customer\nDELETE *\nWHERE CustomerlD = 12345", "UPDATE Customer ID\nFROM Customer\nDELETE *\nWHERE CustomerlD = 12345"], "a": 0, "cat": "單選題．原始題號 #43", "mono": true}, {"q": "您有一個名為Product的資料表包含資料。\n\nProductID資料行是主索引鍵。CategoryID資料行是名為Category之個別資料表的外部索引鍵。\n您執行了下列陳述式:\nINSERT INTO Product VALUES (3296. 'Table', 4444)\n請問結果為何?", "options": ["語法錯誤", "Product資料表中的新資料列", "外部索引鍵條件約束違規", "主索引條件約束違規", "Categry資料表新資料列"], "a": 3, "cat": "單選題．原始題號 #44", "warn": true}, {"q": "您有一個資料庫資料表(Addressinfo)包含以下資料行：\n\n您必須在資料表中插入下列記錄:\n\n請問您可以使用哪兩個SQL陳述式?(請選擇2個答案。)", "options": ["INSERT INTO Addressinfo VALUES ('1234 Main Street', 'Dallas','TX', '75201')", "INSERT INTO Addressinfo ('1234 Main Street', 'Dallas', 'TX', '75201') VALUES ([StreetAddress], [City], [State], [PostalCode])", "INSERT INTO AddressInfo ([StreetAddress], [City], [State], [PostalCode]) VALUES ('1234 Main Street', 'Dallas', ' TX', ' 75201')", "UPDATE AddressInfo SET [StreetAddress] '1234 Main Street', [City] = 'Dallas', [State] = 'TX', [PostalCode] = '75201'"], "a": [0, 2], "multi": true, "pick": 2, "cat": "選 2 項．原始題號 #45", "warn": true, "mono": true}, {"q": "您接受了某地方慈機構的實習工作該慈善機構要求您使用一個名為Volunteer的資料庫資料表來保留志工的記錄。這個資料表包含以下資料行和資料列：\n\n當志工資訊變更時資料表。\n您需要將Tia的名字變更為Kimberly\n請問您應該選擇哪一個陳述式?", "options": ["UPDATE Volunteer\nSET GivenName = 'Kimberly\nWHERE GivenName = 'Tia'", "UPDATE GivenName = 'Kimber\nFROM Volunteer\nWHERE GivenName = 'Tia'", "SET GivenName = 'Kimberly'\nFROM Volunteer\nWHERE GivenName = 'Tia'", "SET Volunteer\nWHERE GivenName = 'Tia'"], "a": 0, "cat": "單選題．原始題號 #46", "warn": true, "mono": true}, {"q": "請問哪一個SQL陳述式是資料操作語言(DML)陳述式?", "options": ["SELECT * INTO Employee FROM NewHires", "INSERT INTO Employee VALUES ('Jack Smith');", "ALTER TABLE Employee ADD EmployeeName Varchar;", "SELECT EmployeeName FROM Employee WHERE\nEmployeeName = 'Jack Smith'"], "a": 1, "cat": "單選題．原始題號 #47", "mono": true}, {"q": "您建立了下列名為LoanedBooks的資料。其中列出您借給朋友的書籍數目。\n\n舊金山的Harry歸還了您的書籍。\n請問哪一個陳述式可正確更新您的資料表?", "options": ["UPDATE LoanedBooks SET Books = 0 WHERE (Name 'Harry OR City = 'San Francisco')", "UPDATE LoanedBooks SET Books = 0 WHERE (Name In 'Harry' ,'San Francisco')", "UPDATE LoanedBooks SET Books = 0 WHERE (Name = ' 'Harry' AND City = 'San Francisco')", "INSERT INTO LoanedBooks SET Books = 0 WHERE ID = 4"], "a": 2, "cat": "單選題．原始題號 #48", "warn": true, "mono": true}, {"q": "Products資料表包含以下資料:\n\n請問哪一個查詢會在ItemDescription 資料行出現chocolate時擷取Item和 Price?", "options": ["SELECT ItemName, Price\nFROM Products\nWHERE ItemDescription LIKE '%chocolate%'", "SELECT ItemName, Price\nFROM Products\nWHERE ItemDescription LIKE 'chocolate'", "SELECT ItemName, Price\nFROM Products\nWHERE ItemDescription IN '%chocolate%';", "SELECT ItemName, Price\nFROM Products\nWHERE ItemDescription = 'chocolate';"], "a": 0, "cat": "單選題．原始題號 #49", "warn": true, "mono": true}, {"q": "有一個名為Flight的資料表包含下欄位：\n\n您需要顯示天稍晚抵達美國紐約拉瓜迪亞機場(LGA)所有\n班號碼。結果應該依照最新的抵達時間來排序,程式碼如下:\nSELECT FlightNumber FROM Flight\nWHERE DestinationAirport = 'LGA' ①\nArrivalTime ② GETDATE()\n③ 4\n請將下方A~G的程式碼片段排列到上方缺失的正確位置。每個程式碼片段可能只使用一次，也可能使用多次，甚至完全用不到。\n① (A) OR (B) AND\n② (A) < (B) > (C) =\n③ (A) GROUP BY (B) ORDER BY\n④ (A) ArrivalTime ASC (B) ArrivalTime DESC\n請問填入的程式碼片段順序為何?", "options": ["B、B、B、B", "A、A、A、A", "A、A、B、B", "B、B、A、A"], "a": 0, "cat": "單選題．原始題號 #50", "warn": true, "mono": true}, {"q": "您有下列資料表定義：\nCREATE TABLE Road\n(RoadID INTEGER NOT NULL,\nDistance INTEGER NOT NULL)\nRoad 資料表包含以下資料:\n\n您執行了下列陳述式:\nINSERT INTO Road VALUES (1234, 36)\n請問結果為何?", "options": ["語法錯誤", "資料表中的新資料列", "發生錯誤,指出不允許NUL值", "發生錯誤,指出不允許重複的ID"], "a": 1, "cat": "單選題．原始題號 #51", "warn": true}, {"q": "您需要使用Employee資料表所有的資料填為EmployeeCopy的資料表。\n請問您應該使用哪一個陳述式?", "options": ["COPY * INTO Employee\nSELECT *\nFROM Employee", "INSERT INTO EmployeeCopy\nSELECT *\nFROM Employee", "INSERT * FROM Employee\nINTO EmployeeCopy", "SELECT * INTO EmployeeCopy\nSELECT *\nFROM Employee"], "a": 1, "cat": "單選題．原始題號 #52", "mono": true}, {"q": "您有一個為Product資料表包含ProductDescripts和ProductCategory的資料行。\n您需要將Product資料中所有湯匙的ProductCategory值都變更為43。\n如果ProductDescripts為spoon，就表示該項目式湯匙。\n請問您應該使用哪一個陳述式?", "options": ["SET Product TO ProductCategory = 43\nWHERE ProductDescription = 'spoon'", "UPDATE Product SET ProductCategory = 43\nWHERE ProductDescription = 'spoon'", "SET Product\nWHERE ProductDescription 'spoon'\nTO ProductCategory = 43", "UPDATE Product WHERE ProductDescription\nSET ProductCategory = 43"], "a": 1, "cat": "單選題．原始題號 #53", "mono": true}, {"q": "您執行了易的陳述式，以便從資料表中刪除100個資料列。僅刪除40個資料列之後，交易便失敗。請問資料庫的結果為何?", "options": ["資料表將損段。", "交易將重新啟動。", "系統不會從資料表中刪除任何資料列。", "系統將從資料表中刪除40個資料列。"], "a": 2, "cat": "單選題．原始題號 #54"}, {"q": "請問哪一個陳述式會刪除未輸入員工電話號碼的資料列?", "options": ["DELETE FROM Employee\nWHERE Phone IS NULL", "DELETE FROM Employee\nWHERE Phone = NULLABLE", "DELETE FROM Employee\nWHERE Phone = NULL", "DELETE FROM Employee\nWHERE Phone IS NOT NULL"], "a": 0, "cat": "單選題．原始題號 #55", "mono": true}, {"q": "Customers 資料表包含以下資料：\n\n您要建立一個查詢來傳回包含LastName、Phonenumber及 Extension分機為有效號碼的結果集。此結果集應該依照客戶的姓氏來排序,程式碼\n如下:\nSELECT LastName, PhoneNumber, Extension\nFROM Customers\nWHERE ① ②\n③ LastName;\n請將下方程式碼片段排列到上方缺失的正確位置。每個程式碼片段可能只使用一，也可能使用多次，甚至完全用不到。\n① (A) PhonesNumber (B) NOT NULL\n(C) IS NOT NULL (D) Extension\n(E) <>NULL\n② (A) PhonesNumber (B) NOT NULL\n(C) IS NOT NULL (D) Extension\n(E) <>NULL\n③ (A) GROUP BY (B) HAVING\n(C) ORDER BY (D) SORT BY\n請問填入的程式碼片段順序為何?", "options": ["A、B、D", "D、C、C", "D、C、D", "A、C、D"], "a": 1, "cat": "單選題．原始題號 #56", "warn": true, "mono": true}, {"q": "下列名為Building的資料儲存了數大樓的相關資料及其最新的檢查日期。\n\nAddress 欄位儲存的是大樓的地址InspectionDate欄位儲存的是最新的檢查日期InspectionDate的NULL值代表該大樓尚未檢查過。\n您需要顯示最早完成檢查的10樓址,程式碼如下:\nSELECT Address\nFROM Building\nWHERE InspectionDate\nInspectionDate\n請將下方的程式碼片段排列到上方缺失的正確位置。每個程式碼片段可能\n只使用一次,也可能使用多次,甚至完全用不到。\nA. COUNT B. IS NOT NULL C. ORDER BY\nD. HAVING E. GROUP BY F. IS NULL\nG. TOP 10\n請問填入的程式碼片段順序為何?", "options": ["A、C、F", "A、D、E", "B、D、E", "G、B、E"], "a": 3, "cat": "單選題．原始題號 #57", "warn": true, "expl": "題庫標示 D，但該選項末尾為 E（GROUP BY）。依題意應使用 ORDER BY InspectionDate，原文及答案照錄。", "explLabel": "題庫註記", "mono": true}, {"q": "ItemsOnOrder資料表包含以下資料：\n\n您需要建立一個查詢來顯示訂單總數、平均單行商品總計、最高單行商品總計，以及所有訂購商品的總計。\nLineltemTotal代表單行商品總計。\n請問您應該使用哪一個查詢?", "options": ["SELECT COUNT(ID), AVG(LineltemTota1), MAX(LineltemTota1),\nSUM(LineltemTotal) FROM ItemsOnOrder;", "SELECT SUM(ID), AvG(LineltemTotal), MAX (LineltemTota1),\nSUM(LineltemTota1) FROM ItemsOnOrder", "SELECT COUNT(ID), AVG(UnitPrice + Quantity),\nMAX(UnitPrice + Quantity), SUM (UnitPrice + Quantity)\nFROM ItemsOnOrder\nGROUP BY ItemNumber, LineltemTotal", "SELECT COUNT(ID), AVG (LineltemTota1), MAX(LineltemTota1),\nSUM(LineltemTota1)\nFROM ItemsOnOrder\nHAVING ItemNumber, Quantity, UnitPrice"], "a": 0, "cat": "單選題．原始題號 #58", "warn": true, "mono": true}, {"q": "您建立了下列查詢判斷Smple Move是否只在Movie資料出現一次：\nSELECT Title\nFROM Movie\nWHERE Title = 'Sample Movie'\nORDER BY Title\nGROUP BY Title\nHAVING COUNT(*) = 1\n當您執行此查詢後,卻傅回語法錯誤。\n您需要修改查詢以正常執行(不發生錯誤)並傳回正確的結果。\n請問您應該採取下列哪一頂做法?", "options": ["移除ORDERBY子句。", "移除GROUPBY子句。", "將HAVING子句變更為HAVINGCOUNT(1)=1", "將HAVING子句變更為HAVINGCOUN(Title)=1"], "a": 0, "cat": "單選題．原始題號 #59"}, {"q": "您有兩個資料表,分別名為Cars與Colors,其定義如下。這兩個資料表會透過ColorID建立關聯。\n\n您執行了下列SQL述式:\nSELECT*\nFROM Cars\nLEFT OUTER JOIN Colors\nON Cars.ColorlD = Colors.ColorlD\n請問此SQL陳述式會傳回多少個資料列?", "options": ["0", "2", "3", "6"], "a": 2, "cat": "單選題．原始題號 #60", "warn": true, "mono": true}, {"q": "Products資料表包含下資料:\n\n請問哪一個查詢會將商品1價格提高6%?", "options": ["UPDATE Products\nSET Price = Price * 1.06\nWHERE ItemNumber - = 1;", "ALTER Products\nSET Price - Price * 1.06\nWHERE ItemNumber = 1;", "USE Products\nSET Price = = Price * 1.06\nWHERE ItemNumber = 1;", "SET Price\nFROM Products = Price * 1.06\nWHERE ItemNumber = 1;"], "a": 0, "cat": "單選題．原始題號 #61", "warn": true, "mono": true}, {"q": "您有一個資料表包含以下資料。\n\n請問哪一個資料庫詞彙是用來描述ProductID與ProductCateory之間的關聯性?", "options": ["世代", "複合", "決定性", "功能相依", "關聯相依"], "a": 3, "cat": "單選題．原始題號 #62", "warn": true}, {"q": "您需要停用User1視Customer資料中資料的存取權。請問您應該使用哪一個陳述式?", "options": ["REMOVE User1 FROM Customer", "REVOKE User1 FROM Customer", "REMOVE SELECT ON Customer FROM User1", "REVOKE SELECT ON Customer FROM User1"], "a": 3, "cat": "單選題．原始題號 #63", "mono": true}, {"q": "您正在設定關聯式資料庫中某個資料表的結構。\n某個資料表有一個叢集索引,請選取正確的選完成敘述。", "options": ["傳回大型結果集", "傳回許多資料行", "不用 ORDERBY或GROUPBY 子", "隨機存取", "循序存取", "並非唯一或包含許多共同的值"], "a": [0, 4], "multi": true, "pick": 2, "badge": "配對題", "fixed": true, "sections": [{"t": "叢集索引可提升以下查詢的效能:", "n": 3}, {"t": "叢集索引升資料行查詢的:", "n": 3}], "cat": "每小題選 1 項．原始題號 #64"}, {"q": "您建立了下列資料表，其中顯示過去寵物表演的獲勝者。\n\n請問哪一個資料行可防止資料表成為第三正規形式?", "options": ["ID", "Year", "Birthdate", "PetlD"], "a": 2, "cat": "單選題．原始題號 #65", "warn": true, "mono": true}, {"q": "請問哪一個陳述式會建立索引?", "options": ["CREATE TABLE Employee(EmployeeID INTEGER PRIMARY KEY)", "CREATE TABLE Employee(EmployeeID INTEGER INDEX)", "CREATE TABLE Employee(EmployeeID INTEGER NULL)", "CREATE TABLE Employee(EmployeeID INTEGER DISTINCT)"], "a": 0, "cat": "單選題．原始題號 #66", "mono": true}, {"q": "您需要將資料庫正規化為第一正規形式。\n請問您必須符合哪兩項需求?(請選擇2個答)", "options": ["排除複合索引鍵", "排除重複資料列", "排除外部索引鍵", "排除重複群組"], "a": [1, 3], "multi": true, "pick": 2, "cat": "選 2 項．原始題號 #67"}, {"q": "您有一個名為Product的資料表，其中包含一百萬個資料表。您需要使用下列查詢來搜尋產品資訊：\nSELECT ProductName, Price FROM Product WHERE Category = 'Science Books'\n請問以下何者能讓這種搜尋更有效率?", "options": ["Category資料行的非叢集索引", "Price資料行的非叢集索引", "ProductName資料行的叢集索引", "Price資料行的叢集索引"], "a": 0, "cat": "單選題．原始題號 #68"}, {"q": "對於下列每一項敘述,若[正確]為O,[錯誤]為X。\n1 完整資料庫備份就是整個資料庫中所有資料的複本。\n2 交易記錄備份會備份資料庫中的所有資料。\n3 差異備份只會複製上次完整備份之前變更的資料。\n4 檔案或檔案群組還原會指定要復原的資料庫部分。\n請問填入正確或錯誤符號順序為何?", "options": ["O、O、O、O", "O、X、X、O", "X、O、O、X", "O、O、X、O"], "a": 1, "cat": "單選題．原始題號 #69", "expl": "你提供的文字在此題未附答案。依先前核對的 Quizlet 答案補上 B。", "explLabel": "題庫註記", "mono": true}]}];
+// 四個練習範圍（全部原題／複選配對／缺圖提醒／其餘文字題）由同一份題目依旗標分出，不重複存放
+(function(){
+  const base = QUESTION_BANKS[0].questions;
+  const level = qs => '單選 ' + qs.filter(q => !q.multi).length + '．複選／配對 ' + qs.filter(q => q.multi).length;
+  const mk = (id, code, name, qs) => ({ id, year: '', tag: 'ITS 資料庫 SQL', examName: name, level: level(qs), category: '資料庫',
+                                       subject: 'ITS 資料庫 SQL', code, headTitle: name, questions: qs });
+  QUESTION_BANKS.length = 0;
+  QUESTION_BANKS.push(
+    mk('its-all', 'ITS-ALL', '全部原題', base),
+    mk('its-multi', 'ITS-MULTI', '複選／配對', base.filter(q => q.multi)),
+    mk('its-missing', 'ITS-IMG', '缺圖提醒', base.filter(q => q.warn)),
+    mk('its-text', 'ITS-TXT', '其餘文字題', base.filter(q => !q.warn))
+  );
+})();
+
+/* ============ ICONS ============ */
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const ICON_SHUFFLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+const ICON_RESTART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+
+/* ============ STATE ============ */
+const root = document.getElementById('app');
+let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', currentTheme);
+
+let state = { view: 'home' };
+// quiz state shape when view==='quiz'||'results':
+// { view, bankId, order:[qIdx...], idx, answers:{qIdx: displayPos | [displayPos...]}, pending:{qIdx:[displayPos...]},
+//   wrongOnly, shuffleQ, shuffleO, qOptOrder:{qIdx:[origIdx x N]} }
+// answers：單選 = 作答的顯示位置；複選 = 按下「確認答案」後鎖定的顯示位置陣列
+// pending：複選題尚未確認的暫選位置
+
+/* ============ UTILITIES ============ */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function shuffleArray(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function getBank(id){ return QUESTION_BANKS.find(b => b.id === id); }
+function getCurrentBank(){ return getBank(state.bankId); }
+function answerSet(q){ return Array.isArray(q.a) ? q.a : [q.a]; }
+function isMulti(q){ return q.multi === true; }
+// 複選題：需要選幾項才能送出（pair 題＝每個小題各選 1 項）
+function needCount(q){ return q.sections ? q.sections.length : (q.pick || 1); }
+// pair 題的選項攤平成一串，以 sections 分段；回傳該位置屬於第幾個小題（0 起算）
+function sectionOf(q, pos){
+  let acc = 0;
+  for (let s = 0; s < q.sections.length; s++){ acc += q.sections[s].n; if (pos < acc) return s; }
+  return q.sections.length - 1;
+}
+function sectionStart(q, s){ let acc = 0; for (let i = 0; i < s; i++) acc += q.sections[i].n; return acc; }
+// 選項字母：pair 題每個小題各自從 Ａ 開始
+function optLetter(q, pos){ return q.sections ? pos - sectionStart(q, sectionOf(q, pos)) : pos; }
+function sectionHead(q, pos){
+  if (!q.sections) return '';
+  const s = sectionOf(q, pos);
+  return sectionStart(q, s) === pos ? `<p class="opt-section"><span>${s + 1}</span>${escapeHtml(q.sections[s].t)}</p>` : '';
+}
+function isCorrectPos(q, optOrder, pos){ return answerSet(q).includes(optOrder[pos]); }
+function isAnswered(qi){ return state.answers[qi] != null; }
+function chosenPositions(qi){
+  const a = state.answers[qi];
+  return a == null ? [] : (Array.isArray(a) ? a : [a]);
+}
+// 單選：選到任一標準答案即對；複選：必須「全選對、不多選」才算對
+function isCorrectAns(bank, qi){
+  const q = bank.questions[qi];
+  if (!isAnswered(qi)) return false;
+  const optOrder = state.qOptOrder[qi];
+  if (isMulti(q)){
+    const chosen = chosenPositions(qi).map(p => optOrder[p]).sort((x, y) => x - y);
+    const need = answerSet(q).slice().sort((x, y) => x - y);
+    return chosen.length === need.length && chosen.every((v, i) => v === need[i]);
+  }
+  return isCorrectPos(q, optOrder, state.answers[qi]);
+}
+// 作答到一半（有作答、但還沒全部答完）時，會讓進度消失的動作要先確認
+function hasPartialProgress(){
+  if (!state.order) return false;
+  const n = state.order.filter(isAnswered).length;
+  return n > 0 && n < state.order.length;
+}
+function confirmDiscard(){
+  return !hasPartialProgress() || window.confirm('目前的作答進度會被清除，確定要繼續嗎？');
+}
+
+/* ============ ACTIONS ============ */
+function goHome(){ state = { view: 'home' }; render(); }
+
+function freshOptOrder(q, shuffleO){
+  const base = q.options.map((_, i) => i);
+  return shuffleO && !q.fixed ? shuffleArray(base) : base;   // fixed：選項順序固定（pair 題）
+}
+function buildOrder(bank, indices, shuffleQ, shuffleO){
+  const order = shuffleQ ? shuffleArray(indices) : indices.slice();
+  const qOptOrder = {};
+  order.forEach(qi => { qOptOrder[qi] = freshOptOrder(bank.questions[qi], shuffleO); });
+  return { order, qOptOrder };
+}
+
+function startQuiz(bankId, opts){
+  opts = opts || {};
+  const bank = getBank(bankId);
+  if (!bank) return;
+  const shuffleQ = !!opts.shuffleQ, shuffleO = !!opts.shuffleO;
+  const indices = bank.questions.map((_, i) => i);
+  const { order, qOptOrder } = buildOrder(bank, indices, shuffleQ, shuffleO);
+  state = { view:'quiz', bankId, order, idx:0, answers:{}, pending:{}, wrongOnly:false, shuffleQ, shuffleO, qOptOrder };
+  render();
+}
+
+// 「隨機出題」：不重置進度。已作答的題目與目前這題留在原位，只重排其餘「尚未作答」的題目；關閉時這些題目回到原本題號順序。
+function toggleShuffleQ(){
+  const next = !state.shuffleQ;
+  const slots = [], pool = [];
+  state.order.forEach((qi, pos) => {
+    if (!isAnswered(qi) && pos !== state.idx){ slots.push(pos); pool.push(qi); }
+  });
+  const arranged = next ? shuffleArray(pool) : pool.slice().sort((a, b) => a - b);
+  slots.forEach((pos, i) => { state.order[pos] = arranged[i]; });
+  state.shuffleQ = next;
+  render();
+}
+// 「選項打亂」：不重置進度。已作答的題目選項順序不變，只有尚未作答的題目會重新排列（複選的暫選項目一併換算到新位置）。
+function toggleShuffleO(){
+  const bank = getCurrentBank();
+  const next = !state.shuffleO;
+  state.order.forEach(qi => {
+    if (isAnswered(qi)) return;
+    const oldOrder = state.qOptOrder[qi];
+    const newOrder = freshOptOrder(bank.questions[qi], next);
+    const sel = state.pending[qi];
+    if (sel && sel.length) state.pending[qi] = sel.map(p => newOrder.indexOf(oldOrder[p])).sort((a, b) => a - b);
+    state.qOptOrder[qi] = newOrder;
+  });
+  state.shuffleO = next;
+  render();
+}
+function restartWithModes(modes){
+  const bank = getCurrentBank();
+  const baseIndices = state.wrongOnly ? state.order.slice().sort((a, b) => a - b) : bank.questions.map((_,i)=>i);
+  const { order, qOptOrder } = buildOrder(bank, baseIndices, modes.shuffleQ, modes.shuffleO);
+  state = { view:'quiz', bankId: state.bankId, order, idx:0, answers:{}, pending:{}, wrongOnly: state.wrongOnly, shuffleQ: modes.shuffleQ, shuffleO: modes.shuffleO, qOptOrder };
+  render();
+}
+function restartQuiz(){ restartWithModes({ shuffleQ: state.shuffleQ, shuffleO: state.shuffleO }); }
+
+function retryWrong(){
+  const bank = getCurrentBank();
+  const wrongIndices = state.order.filter(qi => !isCorrectAns(bank, qi));
+  if (!wrongIndices.length) return;
+  const { order, qOptOrder } = buildOrder(bank, wrongIndices, false, state.shuffleO);
+  state = { view:'quiz', bankId: state.bankId, order, idx:0, answers:{}, pending:{}, wrongOnly:true, shuffleQ:false, shuffleO: state.shuffleO, qOptOrder };
+  render();
+}
+
+function selectOption(pos){
+  const bank = getCurrentBank();
+  const qIdx = state.order[state.idx];
+  const q = bank.questions[qIdx];
+  if (isAnswered(qIdx)) return;
+  if (!(pos >= 0 && pos < state.qOptOrder[qIdx].length)) return;
+  if (isMulti(q)){
+    let cur = (state.pending[qIdx] || []).slice();
+    const at = cur.indexOf(pos);
+    if (at >= 0) cur.splice(at, 1);
+    else if (q.sections){                                   // 每個小題只能選 1 項：改選同小題的另一項
+      const s = sectionOf(q, pos);
+      cur = cur.filter(p => sectionOf(q, p) !== s); cur.push(pos);
+    } else if (q.pick && cur.length >= q.pick){ return; }   // 已選滿，先取消一項才能改選
+    else cur.push(pos);
+    state.pending[qIdx] = cur.sort((a, b) => a - b);
+  } else {
+    state.answers[qIdx] = pos;
+  }
+  render();
+}
+function confirmMulti(){
+  const qIdx = state.order[state.idx];
+  const sel = state.pending[qIdx];
+  if (isAnswered(qIdx) || !sel || sel.length < needCount(getCurrentBank().questions[qIdx])) return;
+  state.answers[qIdx] = sel.slice();
+  delete state.pending[qIdx];
+  render();
+}
+function goNext(){ if (state.idx < state.order.length - 1){ state.idx++; render(); } }
+function goPrev(){ if (state.idx > 0){ state.idx--; render(); } }
+function jumpTo(pos){ if (pos >= 0 && pos < state.order.length){ state.idx = pos; render(); } }
+function finishQuiz(){ state.view = 'results'; render(); }
+function resumeQuiz(){ state.view = 'quiz'; render(); }
+function toggleTheme(){
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  render();
+}
+
+/* ============ RENDER ============ */
+function themeBtn(){
+  return `<button class="icon-btn" data-action="toggle-theme" title="切換深色／淺色模式" aria-label="切換深色／淺色模式">${currentTheme === 'dark' ? ICON_SUN : ICON_MOON}</button>`;
+}
+
+function bankLabel(bank){ return bank.tag || ('代號 ' + bank.code); }
+function countdownText(){
+  const t = new Date(), t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const d = Math.round((new Date(2026, 11, 13) - t0) / 864e5);
+  if (d > 1) return `距離 12/13 考試還有 ${d} 天．`;
+  if (d === 1) return '明天就考試，最後衝刺．';
+  if (d === 0) return '今天考試，加油．';
+  return '';
+}
+
+function renderHome(){
+  const cards = QUESTION_BANKS.map((bank, i) => `
+    <article class="bank-card" style="animation-delay:${Math.min(i,10)*30}ms">
+      <div class="bank-card-code">${bank.tag ? escapeHtml(bank.tag) : '代號 ' + escapeHtml(bank.code) + (bank.year ? '．' + escapeHtml(bank.year) + '年' : '')}</div>
+      <h2 class="bank-card-title">${escapeHtml(bank.examName)}</h2>
+      <p class="bank-card-meta">${escapeHtml(bank.level)}．${escapeHtml(bank.subject)}</p>
+      <div class="bank-card-footer">
+        <span class="bank-card-count">${bank.questions.length} 題</span>
+        <div class="bank-card-btns">
+          <button class="btn-text" data-action="start-shuffle" data-bank="${bank.id}">隨機出題</button>
+          <button class="btn-primary" data-action="start" data-bank="${bank.id}">開始測驗 →</button>
+        </div>
+      </div>
+    </article>`).join('');
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-mark">目</span>
+          <div><h1>題庫測驗</h1><p class="tagline">ITS 資料庫 SQL．69 題原題</p></div>
+        </div>
+        <div class="toolbar">${themeBtn()}</div>
+      </header>
+      <main>
+        <p class="catalog-note">同一批 69 題原題，可整份練習，也可只練複選／配對、缺圖提醒或其餘文字題——點選任一題庫開始作答。</p>
+        <div class="catalog-grid">
+          ${cards}
+        </div>
+      </main>
+    </div>`;
+}
+
+function renderQuiz(){
+  const bank = getCurrentBank();
+  const qIdx = state.order[state.idx];
+  const q = bank.questions[qIdx];
+  const multi = isMulti(q);
+  const optOrder = state.qOptOrder[qIdx];
+  const answered = isAnswered(qIdx);
+  const chosen = answered ? chosenPositions(qIdx) : (state.pending[qIdx] || []);
+  const total = state.order.length;
+  const answeredCount = state.order.filter(isAnswered).length;
+  const rightCount = state.order.filter(qi => isCorrectAns(bank, qi)).length;
+  const wrongCount = answeredCount - rightCount;
+  const rateText = answeredCount ? (+(rightCount / answeredCount * 100).toFixed(1)) + '%' : '—';
+  const scoreHtml = `
+      <div class="scorebar" role="status" aria-live="polite">
+        <span class="sb-item">已答 <b>${answeredCount}</b> 題</span>
+        <span class="sb-item sb-ok">答對 <b>${rightCount}</b> 題</span>
+        <span class="sb-item sb-bad">答錯 <b>${wrongCount}</b> 題</span>
+        <span class="sb-rate">答對率 <b>${rateText}</b><span class="sb-meter"><i style="width:${answeredCount ? rightCount / answeredCount * 100 : 0}%"></i></span></span>
+      </div>`;
+  const letters = ['Ａ','Ｂ','Ｃ','Ｄ','Ｅ','Ｆ'];
+
+  const optionsHtml = optOrder.map((origIdx, pos) => {
+    const opt = q.options[origIdx];
+    const isCorrect = answerSet(q).includes(origIdx);
+    const picked = chosen.includes(pos);
+    let cls = 'option' + (q.mono ? ' is-mono' : '');
+    let bubble = multi ? (picked ? '■' : '□') : '◯';
+    let tag = '';
+    if (answered){
+      if (picked){ bubble = multi ? '■' : '●'; cls += isCorrect ? ' is-correct' : ' is-incorrect'; }
+      else if (isCorrect){ bubble = '✓'; cls += ' is-correct'; }
+      else { cls += ' is-dim'; }
+      if (isCorrect) tag = '<span class="tag">正解</span>';
+      else if (picked) tag = '<span class="tag">你的答案</span>';
+    } else if (picked){
+      cls += ' is-picked';
+    }
+    return sectionHead(q, pos) + `<button class="${cls}" data-action="answer" data-pos="${pos}" ${multi && !answered ? `aria-pressed="${picked}"` : ''} ${answered?'disabled':''}>
+      <span class="bubble">${bubble}</span>
+      <span class="option-letter">${letters[optLetter(q, pos)]}</span>
+      <span class="option-text">${escapeHtml(opt)}</span>
+      ${tag}
+    </button>`;
+  }).join('');
+
+  const gridCells = state.order.map((qi, pos) => {
+    let cls = 'cell';
+    if (pos === state.idx) cls += ' is-current';
+    if (isAnswered(qi)){
+      cls += isCorrectAns(bank, qi) ? ' is-correct' : ' is-incorrect';
+    } else if (state.pending[qi] && state.pending[qi].length){
+      cls += ' is-pending';
+    }
+    return `<button class="${cls}" data-action="jump" data-pos="${pos}" title="原第 ${qi+1} 題" aria-label="第${pos+1}題（原第 ${qi+1} 題）">${pos+1}</button>`;
+  }).join('');
+
+  const tagParts = [];
+  if (q.cat) tagParts.push(escapeHtml(q.cat));
+  if (q.diff) tagParts.push('難度 ' + escapeHtml(q.diff));
+  const tagsHtml = `<span class="q-tags">${multi ? '<span class="q-tag-multi">' + escapeHtml(q.badge || '複選題') + '</span>' : ''}${tagParts.join('．')}</span>`;
+
+  // 隨機出題（或錯題重練）時，在題號後面標出這一題「原本是第幾題」
+  const showOrig = state.shuffleQ || qIdx !== state.idx;
+  const origHtml = showOrig ? `<span class="q-orig">（原第 ${qIdx + 1} 題）</span>` : '';
+  const need = needCount(q);
+  const hint = q.sections ? `每小題選 1 項，需全部選對才算對（已選 ${chosen.length} / ${need}）`
+             : q.pick ? `複選題：請選 ${q.pick} 項，需全部選對才算對（已選 ${chosen.length} / ${q.pick}）`
+             : `複選題：可選多個答案，需全部選對才算對（已選 ${chosen.length}）`;
+  const multiBar = (multi && !answered) ? `
+        <div class="multi-bar">
+          <span class="multi-hint">${hint}</span>
+          <button class="btn-primary" data-action="confirm" ${chosen.length >= need ? '' : 'disabled'}>確認答案</button>
+        </div>` : '';
+  const explainHtml = (answered && q.expl) ? `
+        <div class="explain"><span class="explain-label">${escapeHtml(q.explLabel || '答案解析')}</span><p>${escapeHtml(q.expl)}</p>${q.note ? `<p class="explain-note">${escapeHtml(q.note)}</p>` : ''}</div>` : '';
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <header class="quiz-header">
+        <div class="quiz-title">
+          <button class="link-btn" data-action="home" style="display:block;margin-bottom:6px">← 題庫首頁</button>
+          <h1>${escapeHtml(bank.headTitle || bank.subject)}</h1>
+          <p class="quiz-meta">${escapeHtml(bankLabel(bank))}．第 ${state.idx+1} / ${total} 題${state.wrongOnly ? '（錯題重練）' : ''}</p>
+        </div>
+        <div class="toolbar">${themeBtn()}</div>
+      </header>
+
+      ${scoreHtml}
+
+      <div class="mode-row">
+        <button class="mode-btn ${state.shuffleQ ? 'is-active' : ''}" data-action="toggle-shuffle-q" title="只重排尚未作答的題目，作答進度不會消失">${ICON_SHUFFLE}隨機出題</button>
+        <button class="mode-btn ${state.shuffleO ? 'is-active' : ''}" data-action="toggle-shuffle-o" title="只打亂尚未作答題目的選項，作答進度不會消失">${ICON_LIST}選項打亂</button>
+        <button class="mode-btn" data-action="restart">${ICON_RESTART}重新開始</button>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" style="width:${total ? (answeredCount/total*100) : 0}%"></div></div>
+
+      <main class="question-card" aria-live="polite">
+        <div class="question-num">${String(state.idx+1).padStart(2,'0')}${origHtml}${tagsHtml}</div>
+        <p class="question-text">${escapeHtml(q.q)}</p>
+        ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ''}
+        ${q.warn ? '<div class="notice">⚠ 此題引用的圖片或資料表未包含在你提供的文字檔中，請視需要對照原始題庫。</div>' : ''}
+        <div class="options" role="group" aria-label="作答選項">${optionsHtml}</div>${multiBar}${explainHtml}
+      </main>
+
+      <nav class="quiz-nav">
+        <button class="btn-ghost" data-action="prev" ${state.idx===0?'disabled':''}>← 上一題</button>
+        <button class="link-btn" data-action="finish">查看成績</button>
+        <button class="btn-ghost" data-action="next" ${state.idx===total-1?'disabled':''}>下一題 →</button>
+      </nav>
+
+      <section class="grid-nav">
+        <h2>題盤導覽．已作答 ${answeredCount} / ${total}</h2>
+        <div class="grid-nav-cells">${gridCells}</div>
+      </section>
+    </div>`;
+}
+
+function renderResults(){
+  const bank = getCurrentBank();
+  const total = state.order.length;
+  let correct = 0;
+  const wrongList = [];
+  state.order.forEach(qi => {
+    if (isCorrectAns(bank, qi)) correct++;
+    else wrongList.push(qi);
+  });
+  const unanswered = state.order.filter(qi => !isAnswered(qi)).length;
+  const pct = total ? Math.round(correct/total*100) : 0;
+  const letters = ['Ａ','Ｂ','Ｃ','Ｄ','Ｅ','Ｆ'];
+
+  const reviewHtml = wrongList.length ? `
+    <section class="review">
+      <h2>錯題回顧</h2>
+      <ul class="review-list">
+        ${wrongList.map(qi => {
+          const q = bank.questions[qi];
+          const optOrder = state.qOptOrder[qi];
+          const picks = chosenPositions(qi);
+          const userText = picks.length
+            ? picks.map(p => `${q.sections ? '(' + (sectionOf(q, p) + 1) + ') ' : ''}${letters[optLetter(q, p)]}、${escapeHtml(q.options[optOrder[p]])}`).join('；')
+            : '未作答';
+          let correctText;
+          if (isMulti(q)){
+            correctText = optOrder
+              .map((oi, pos) => answerSet(q).includes(oi) ? `${q.sections ? '(' + (sectionOf(q, pos) + 1) + ') ' : ''}${letters[optLetter(q, pos)]}、${escapeHtml(q.options[oi])}` : null)
+              .filter(Boolean).join('；');
+          } else if (answerSet(q).length > 1){
+            correctText = answerSet(q).map(oi => escapeHtml(q.options[oi])).join('　或　');
+          } else {
+            const correctPos = optOrder.findIndex(oi => answerSet(q).includes(oi));
+            correctText = `${letters[correctPos]}、${escapeHtml(q.options[optOrder[correctPos]])}`;
+          }
+          return `<li>
+            <p class="review-q">${String(qi+1).padStart(2,'0')}. ${escapeHtml(q.q)}</p>
+            ${q.code ? `<pre class="code-block code-block-sm"><code>${escapeHtml(q.code)}</code></pre>` : ''}
+            <p class="review-a">你的答案：${userText}</p>
+            <p class="review-correct">正解：${correctText}</p>
+            ${q.expl ? `<p class="review-expl">解析：${escapeHtml(q.expl)}</p>` : ''}
+            ${q.note ? `<p class="review-expl">${escapeHtml(q.note)}</p>` : ''}
+          </li>`;
+        }).join('')}
+      </ul>
+    </section>` : `<p class="all-correct">全部答對，太厲害了！</p>`;
+
+  const resumeCls = unanswered > 0 ? 'btn-primary' : 'btn-ghost';
+  const restartCls = unanswered > 0 ? 'btn-ghost' : 'btn-primary';
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <header class="quiz-header">
+        <div class="quiz-title">
+          <button class="link-btn" data-action="home" style="display:block;margin-bottom:6px">← 題庫首頁</button>
+          <h1>${escapeHtml(bank.headTitle || bank.subject)}</h1>
+          <p class="quiz-meta">${escapeHtml(bankLabel(bank))}．測驗結果</p>
+        </div>
+        <div class="toolbar">${themeBtn()}</div>
+      </header>
+      <main class="results-main">
+        <div class="score-stamp">
+          <div class="score-stamp-ring"><span class="score-num">${correct}</span><span class="score-slash">/</span><span class="score-total">${total}</span></div>
+          <p class="score-pct">答對率 ${pct}%</p>
+          ${unanswered ? `<p class="score-pct">尚有 ${unanswered} 題未作答</p>` : ''}
+        </div>
+        <div class="results-actions">
+          <button class="${resumeCls}" data-action="resume">← 回到作答進度</button>
+          <button class="${restartCls}" data-action="restart">重新測驗</button>
+          ${wrongList.length ? `<button class="btn-ghost" data-action="retry-wrong">只練錯題（${wrongList.length}）</button>` : ''}
+          <button class="btn-ghost" data-action="home">返回題庫首頁</button>
+        </div>
+        ${reviewHtml}
+      </main>
+    </div>`;
+}
+
+function render(){
+  if (state.view === 'home') renderHome();
+  else if (state.view === 'quiz') renderQuiz();
+  else if (state.view === 'results') renderResults();
+}
+
+/* ============ EVENTS (delegated, attached once) ============ */
+root.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === 'home'){ if (confirmDiscard()) goHome(); }
+  else if (action === 'start') startQuiz(btn.dataset.bank, { shuffleQ:false, shuffleO:false });
+  else if (action === 'start-shuffle') startQuiz(btn.dataset.bank, { shuffleQ:true, shuffleO:false });
+  else if (action === 'answer') selectOption(Number(btn.dataset.pos));
+  else if (action === 'confirm') confirmMulti();
+  else if (action === 'prev') goPrev();
+  else if (action === 'next') goNext();
+  else if (action === 'finish') finishQuiz();
+  else if (action === 'resume') resumeQuiz();
+  else if (action === 'jump') jumpTo(Number(btn.dataset.pos));
+  else if (action === 'restart'){ if (confirmDiscard()) restartQuiz(); }
+  else if (action === 'retry-wrong'){ if (confirmDiscard()) retryWrong(); }
+  else if (action === 'toggle-theme') toggleTheme();
+  else if (action === 'toggle-shuffle-q') toggleShuffleQ();
+  else if (action === 'toggle-shuffle-o') toggleShuffleO();
+});
+
+document.addEventListener('keydown', e => {
+  if (state.view !== 'quiz') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  const digitMap = {'1':0,'2':1,'3':2,'4':3,'5':4,'6':5};
+  const letterMap = {'a':0,'b':1,'c':2,'d':3,'e':4,'f':5};
+  const keyPos = i => {
+    const qi = state.order[state.idx], q = getCurrentBank().questions[qi];
+    if (!q.sections) return i;
+    const sel = state.pending[qi] || [];
+    let s = q.sections.findIndex((_, k) => !sel.some(p => sectionOf(q, p) === k));
+    if (s < 0) s = q.sections.length - 1;
+    return i < q.sections[s].n ? sectionStart(q, s) + i : -1;
+  };
+  if (key in digitMap) selectOption(keyPos(digitMap[key]));
+  else if (key in letterMap) selectOption(keyPos(letterMap[key]));
+  else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) confirmMulti();
+  else if (e.key === 'ArrowRight') goNext();
+  else if (e.key === 'ArrowLeft') goPrev();
+});
+
+render();
+</script>
+</body>
+</html>
